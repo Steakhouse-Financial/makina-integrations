@@ -138,9 +138,8 @@ positions:
     instructions: !include "./instructions/pendle-pt-reusd-20may2027.yaml"
     position_tokens: ["0x5fa2b8E778eefC416811cD13322faC6eB36f29E0"]
 
-  # reUSD taken as Morpho collateral in liquidations, redeemed through Re's RedemptionGateway.
-  # Needs addBaseToken(reUSD) and addBaseToken(sUSDe), the active payout token, before go-live;
-  # the redeem legs revert until sUSDe is a base token.
+  # reUSD taken as Morpho collateral in liquidations, sold to Porterhouse through the Dealer below.
+  # Needs addBaseToken(reUSD) before go-live.
   - id: "37611196340603059480325384631170655659320675888912929064662778164611977473709" # keccak256("morpho.liquidate.mainnet.0x4565ac05d38b19374ccbb04c17cca60ca9353cd41824f0803d0fc7704f60eaed")
     group_id: "0"
     description: "Morpho - liquidate reUSD/USDC 91.5%"
@@ -165,16 +164,20 @@ positions:
       irm: "0x870aC11D48B15DB9a138Cf899d20F13F79Ba00BC"
       lltv: "915000000000000000"
 
-  - id: "10430719020175550785727655569839362911809325775093447110150665487574967858557" # keccak256("re.reusd.redeem")
+  # Liquidated reUSD sold to Porterhouse's Safe at the reUSD/USDC market oracle's price minus 50 bps.
+  # The Dealer is deployed with this caliber as owner; the buyer redeems with Re.
+  - id: "30530227237793339933402458657335646193404071553857001242748581625532895249336" # keccak256("steakhouse.dealer.mainnet.reUSD-USDC")
     group_id: "0"
-    description: "Re Protocol reUSD instant redemption"
-    instructions: !include "./instructions/re-reusd-redemption.yaml"
+    description: "Steakhouse Dealer - sell reUSD for USDC"
+    instructions: !include "../../../instructions/steakhouse-dealer.yaml"
     vars:
-      label: "reUSD Redemption"
-      reusd_address: ${token_list.mainnet.reUSD}
-      gateway_address: "0x8aEb9453EF22Cb38abC7a3Af9c208F65C1BfE31e"
-      instant_redemption_address: "0xa31deEbb3680A3007120e74bCbDf4df36F042A40"
-      payout_token_address: ${token_list.mainnet.sUSDe}
+      label: "Dealer reUSD/USDC"
+      dealer_address: "0x11427095E6649dC38Fe8d14cce92a72f6E0071c3"
+      collateral_token: ${token_list.mainnet.reUSD}
+      quote_token: ${token_list.mainnet.USDC}
+      oracle: "0xA66a4F03Fd8031973f8C7718904ce32385f54E70"
+      spread_factor_bps: "9950"
+      buyer: "0x7B5E977AE1a5577Fcf79f07f52E03D24b2627aB2"
 
   # Midas mTokens taken as Morpho collateral in liquidations. Needs addBaseToken and an
   # OracleRegistry price for each, before go-live.

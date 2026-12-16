@@ -18,7 +18,7 @@
 # about 1 AUSD and is left out.
 #
 # Before go-live: addBaseToken(reUSD) on this caliber (the OracleRegistry already prices it),
-# and an exit for the reUSD (Re's KYC-gated instant redemption, blueprints/re/withdraw.yaml).
+# and an exit for the reUSD (the "Dealer reUSD/USDC" position, blueprints/steakhouse-dealer/dealer.yaml).
 #
 # Value checks (Caliber._managePosition):
 #   - liquidate: the loan token paid (an affected base token) against the PT position's
