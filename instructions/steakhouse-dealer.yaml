@@ -7,7 +7,7 @@
 #   collateral_token:   address — must be a caliber base token
 #   quote_token:        address — the market's loan token; must be a caliber base token
 #   oracle:             address — the Morpho market's oracle for collateral_token / quote_token
-#   spread_factor_bps:  uint256 — 10000 minus the spread, e.g. 9950 for 50 bps
+#   spread_factor_bps:  uint256 — 10000 minus the spread, e.g. 9975 for 25 bps
 #   buyer:              address — the only address the Dealer sells to
 #
 # Expected config:

@@ -164,7 +164,8 @@ positions:
       irm: "0x870aC11D48B15DB9a138Cf899d20F13F79Ba00BC"
       lltv: "915000000000000000"
 
-  # Liquidated reUSD sold to Porterhouse's Safe at the reUSD/USDC market oracle's price minus 50 bps.
+  # Liquidated reUSD sold to Porterhouse's Safe at the reUSD/USDC market oracle's price minus 25 bps: the instant
+  # tier, Re's 6 bps fee + about 3 bps to turn the sUSDe payout into USDC + a 15 bps margin, rounded up to 5 bps.
   # The Dealer is deployed with this caliber as owner; the buyer redeems with Re.
   - id: "30530227237793339933402458657335646193404071553857001242748581625532895249336" # keccak256("steakhouse.dealer.mainnet.reUSD-USDC")
     group_id: "0"
@@ -176,7 +177,7 @@ positions:
       collateral_token: ${token_list.mainnet.reUSD}
       quote_token: ${token_list.mainnet.USDC}
       oracle: "0xA66a4F03Fd8031973f8C7718904ce32385f54E70"
-      spread_factor_bps: "9950"
+      spread_factor_bps: "9975"
       buyer: "0x7B5E977AE1a5577Fcf79f07f52E03D24b2627aB2"
 
   # Midas mTokens taken as Morpho collateral in liquidations. Needs addBaseToken and an
