@@ -1,5 +1,5 @@
 # this is a generated file - do not edit manually
-# root: 0xb9c418a8226ba5d51e65990ec4e039063367ac366e67a20a6a6ac7ac239392b1
+# root: 0xd1c256b69fcc24f23a71b6362444a5510052798b32a5b96d96dd12b0e021d211
 
 [tokens."${token_list.mainnet.AUSD}"]
 chainId = 1
@@ -3118,33 +3118,63 @@ name = "usds_to_withdraw"
 description = "The amount of USDS assets to withdraw from the sUSDS vault (then swapped to USDC via PSM)"
 type = "Uint"
 
-[instructions.steakhouse-dealer.account."Dealer reUSD/USDC"]
-position_id = "30530227237793339933402458657335646193404071553857001242748581625532895249336"
-description = "Steakhouse Dealer - sell reUSD for USDC"
+[instructions.steakhouse-dealer.account_four."Steakhouse Dealer"]
+position_id = "79393417407527969659874098635283540106391821923134183926583986194515303587505"
+description = "Steakhouse Dealer - sell liquidated collateral to Porterhouse for USDC"
 is_debt = false
 group_id = "0"
 instruction_type = 1
 affected_tokens = [
   "0x5086bf358635b81d8c47c66d1c8b9e567db70c72",
+  "0xd3fd63209fa2d55b07a0f6db36c2f43900be3094",
+  "0x19ebb35279a16207ec4ba82799cc64715065f7f6",
+  "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
   "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
 ]
 position_tokens = []
 commands = [
-  "0x70a082310103ff00000000005086bf358635b81d8c47c66d1c8b9e567db70c72",
-  "0x70a082310103ff0000000001a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+  "0x70a082310106ff00000000005086bf358635b81d8c47c66d1c8b9e567db70c72",
+  "0x70a082310106ff0000000001d3fd63209fa2d55b07a0f6db36c2f43900be3094",
+  "0x70a082310106ff000000000219ebb35279a16207ec4ba82799cc64715065f7f6",
+  "0x70a082310106ff000000000380ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+  "0x70a082310106ff0000000004a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
 ]
 state = [
+  "0x",
+  "0x",
+  "0x",
   "0x",
   "0x",
   "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
   "0x00000000000000000000000011427095e6649dc38fe8d14cce92a72f6e0071c3",
 ]
-bitmap = "63802943797675961899382738893456539648"
+bitmap = "7975367974709495237422842361682067456"
 inputs_slots = []
 
-[instructions.steakhouse-dealer.cancel."Dealer reUSD/USDC"]
-position_id = "30530227237793339933402458657335646193404071553857001242748581625532895249336"
-description = "Steakhouse Dealer - sell reUSD for USDC"
+[instructions.steakhouse-dealer.cancel."Dealer PRIME/USDC: cancel"]
+position_id = "79393417407527969659874098635283540106391821923134183926583986194515303587505"
+description = "Steakhouse Dealer - sell liquidated collateral to Porterhouse for USDC"
+is_debt = false
+group_id = "0"
+instruction_type = 0
+affected_tokens = ["0x19ebb35279a16207ec4ba82799cc64715065f7f6"]
+position_tokens = []
+commands = [
+  "0x38c198790100020101ff00ff11427095e6649dc38fe8d14cce92a72f6e0071c3",
+  "0x648bf774010203ff000000ff11427095e6649dc38fe8d14cce92a72f6e0071c3",
+]
+state = [
+  "0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+  "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "0x00000000000000000000000019ebb35279a16207ec4ba82799cc64715065f7f6",
+  "0x000000000000000000000000beef123217647014429b7670329782e210884e89",
+]
+bitmap = "319014718988379809496913694467282698240"
+inputs_slots = []
+
+[instructions.steakhouse-dealer.cancel."Dealer reUSD/USDC: cancel"]
+position_id = "79393417407527969659874098635283540106391821923134183926583986194515303587505"
+description = "Steakhouse Dealer - sell liquidated collateral to Porterhouse for USDC"
 is_debt = false
 group_id = "0"
 instruction_type = 0
@@ -3163,9 +3193,51 @@ state = [
 bitmap = "319014718988379809496913694467282698240"
 inputs_slots = []
 
-[instructions.steakhouse-dealer.collect."Dealer reUSD/USDC"]
-position_id = "30530227237793339933402458657335646193404071553857001242748581625532895249336"
-description = "Steakhouse Dealer - sell reUSD for USDC"
+[instructions.steakhouse-dealer.cancel."Dealer syrupUSDC/USDC: cancel"]
+position_id = "79393417407527969659874098635283540106391821923134183926583986194515303587505"
+description = "Steakhouse Dealer - sell liquidated collateral to Porterhouse for USDC"
+is_debt = false
+group_id = "0"
+instruction_type = 0
+affected_tokens = ["0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b"]
+position_tokens = []
+commands = [
+  "0x38c198790100020101ff00ff11427095e6649dc38fe8d14cce92a72f6e0071c3",
+  "0x648bf774010203ff000000ff11427095e6649dc38fe8d14cce92a72f6e0071c3",
+]
+state = [
+  "0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+  "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "0x00000000000000000000000080ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+  "0x000000000000000000000000beef123217647014429b7670329782e210884e89",
+]
+bitmap = "319014718988379809496913694467282698240"
+inputs_slots = []
+
+[instructions.steakhouse-dealer.cancel."Dealer wsrUSD/USDC: cancel"]
+position_id = "79393417407527969659874098635283540106391821923134183926583986194515303587505"
+description = "Steakhouse Dealer - sell liquidated collateral to Porterhouse for USDC"
+is_debt = false
+group_id = "0"
+instruction_type = 0
+affected_tokens = ["0xd3fd63209fa2d55b07a0f6db36c2f43900be3094"]
+position_tokens = []
+commands = [
+  "0x38c198790100020101ff00ff11427095e6649dc38fe8d14cce92a72f6e0071c3",
+  "0x648bf774010203ff000000ff11427095e6649dc38fe8d14cce92a72f6e0071c3",
+]
+state = [
+  "0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+  "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "0x000000000000000000000000d3fd63209fa2d55b07a0f6db36c2f43900be3094",
+  "0x000000000000000000000000beef123217647014429b7670329782e210884e89",
+]
+bitmap = "319014718988379809496913694467282698240"
+inputs_slots = []
+
+[instructions.steakhouse-dealer.collect."Dealer: collect USDC"]
+position_id = "79393417407527969659874098635283540106391821923134183926583986194515303587505"
+description = "Steakhouse Dealer - sell liquidated collateral to Porterhouse for USDC"
 is_debt = false
 group_id = "0"
 instruction_type = 0
@@ -3179,9 +3251,46 @@ state = [
 bitmap = "255211775190703847597530955573826158592"
 inputs_slots = []
 
-[instructions.steakhouse-dealer.offer."Dealer reUSD/USDC"]
-position_id = "30530227237793339933402458657335646193404071553857001242748581625532895249336"
-description = "Steakhouse Dealer - sell reUSD for USDC"
+[instructions.steakhouse-dealer.offer."Dealer PRIME/USDC: offer"]
+position_id = "79393417407527969659874098635283540106391821923134183926583986194515303587505"
+description = "Steakhouse Dealer - sell liquidated collateral to Porterhouse for USDC"
+is_debt = false
+group_id = "0"
+instruction_type = 0
+affected_tokens = ["0x19ebb35279a16207ec4ba82799cc64715065f7f6"]
+position_tokens = []
+commands = [
+  "0xa9059cbb010100ff000000ff19ebb35279a16207ec4ba82799cc64715065f7f6",
+  "0x70a082310101ff000000000119ebb35279a16207ec4ba82799cc64715065f7f6",
+  "0xa035b1fe01ff000000000007999eff9ca63d23a60a0cd19b9f65a0918674119a",
+  "0xaa9a091201010702ff0000073d623b199e290358416415ea7e05b635e442e3c0",
+  "0xaa9a091201070304ff0000073d623b199e290358416415ea7e05b635e442e3c0",
+  "0x38c198790105060701ff00ff11427095e6649dc38fe8d14cce92a72f6e0071c3",
+]
+state = [
+  "0x89c4783cb6cc307f98e95f2d5d5d8647bdb3d4bdd087209374f187b38e098895",
+  "0x00000000000000000000000011427095e6649dc38fe8d14cce92a72f6e0071c3",
+  "0x0000000000000000000000000000000000c097ce7bc90715b34b9f1000000000",
+  "0x00000000000000000000000000000000000000000000000000000000000026ed",
+  "0x0000000000000000000000000000000000000000000000000000000000002710",
+  "0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+  "0x00000000000000000000000019ebb35279a16207ec4ba82799cc64715065f7f6",
+  "0x",
+]
+bitmap = "167482727468899399985879689595323416576"
+
+[[instructions.steakhouse-dealer.offer."Dealer PRIME/USDC: offer".inputs_slots]]
+index = 0
+name = "amount"
+description = "Collateral to move from the caliber to the Dealer, in its decimals. 0 re-prices the Dealer's balance."
+type = "Uint"
+
+[instructions.steakhouse-dealer.offer."Dealer PRIME/USDC: offer".inputs_slots.input_type.amount]
+token = "0x19ebb35279a16207ec4ba82799cc64715065f7f6"
+
+[instructions.steakhouse-dealer.offer."Dealer reUSD/USDC: offer"]
+position_id = "79393417407527969659874098635283540106391821923134183926583986194515303587505"
+description = "Steakhouse Dealer - sell liquidated collateral to Porterhouse for USDC"
 is_debt = false
 group_id = "0"
 instruction_type = 0
@@ -3207,18 +3316,92 @@ state = [
 ]
 bitmap = "167482727468899399985879689595323416576"
 
-[[instructions.steakhouse-dealer.offer."Dealer reUSD/USDC".inputs_slots]]
+[[instructions.steakhouse-dealer.offer."Dealer reUSD/USDC: offer".inputs_slots]]
 index = 0
 name = "amount"
 description = "Collateral to move from the caliber to the Dealer, in its decimals. 0 re-prices the Dealer's balance."
 type = "Uint"
 
-[instructions.steakhouse-dealer.offer."Dealer reUSD/USDC".inputs_slots.input_type.amount]
+[instructions.steakhouse-dealer.offer."Dealer reUSD/USDC: offer".inputs_slots.input_type.amount]
 token = "0x5086bf358635b81d8c47c66d1c8b9e567db70c72"
 
-[instructions.steakhouse-dealer.remove_buyer."Dealer reUSD/USDC"]
-position_id = "30530227237793339933402458657335646193404071553857001242748581625532895249336"
-description = "Steakhouse Dealer - sell reUSD for USDC"
+[instructions.steakhouse-dealer.offer."Dealer syrupUSDC/USDC: offer"]
+position_id = "79393417407527969659874098635283540106391821923134183926583986194515303587505"
+description = "Steakhouse Dealer - sell liquidated collateral to Porterhouse for USDC"
+is_debt = false
+group_id = "0"
+instruction_type = 0
+affected_tokens = ["0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b"]
+position_tokens = []
+commands = [
+  "0xa9059cbb010100ff000000ff80ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+  "0x70a082310101ff000000000180ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+  "0xa035b1fe01ff000000000007ea876ef062e90a6478e726800a83f44d4eae09bc",
+  "0xaa9a091201010702ff0000073d623b199e290358416415ea7e05b635e442e3c0",
+  "0xaa9a091201070304ff0000073d623b199e290358416415ea7e05b635e442e3c0",
+  "0x38c198790105060701ff00ff11427095e6649dc38fe8d14cce92a72f6e0071c3",
+]
+state = [
+  "0x89c4783cb6cc307f98e95f2d5d5d8647bdb3d4bdd087209374f187b38e098895",
+  "0x00000000000000000000000011427095e6649dc38fe8d14cce92a72f6e0071c3",
+  "0x0000000000000000000000000000000000c097ce7bc90715b34b9f1000000000",
+  "0x00000000000000000000000000000000000000000000000000000000000026ac",
+  "0x0000000000000000000000000000000000000000000000000000000000002710",
+  "0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+  "0x00000000000000000000000080ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+  "0x",
+]
+bitmap = "167482727468899399985879689595323416576"
+
+[[instructions.steakhouse-dealer.offer."Dealer syrupUSDC/USDC: offer".inputs_slots]]
+index = 0
+name = "amount"
+description = "Collateral to move from the caliber to the Dealer, in its decimals. 0 re-prices the Dealer's balance."
+type = "Uint"
+
+[instructions.steakhouse-dealer.offer."Dealer syrupUSDC/USDC: offer".inputs_slots.input_type.amount]
+token = "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b"
+
+[instructions.steakhouse-dealer.offer."Dealer wsrUSD/USDC: offer"]
+position_id = "79393417407527969659874098635283540106391821923134183926583986194515303587505"
+description = "Steakhouse Dealer - sell liquidated collateral to Porterhouse for USDC"
+is_debt = false
+group_id = "0"
+instruction_type = 0
+affected_tokens = ["0xd3fd63209fa2d55b07a0f6db36c2f43900be3094"]
+position_tokens = []
+commands = [
+  "0xa9059cbb010100ff000000ffd3fd63209fa2d55b07a0f6db36c2f43900be3094",
+  "0x70a082310101ff0000000001d3fd63209fa2d55b07a0f6db36c2f43900be3094",
+  "0xa035b1fe01ff000000000007938d2edb20425cf80f008e7ec314eb456940da15",
+  "0xaa9a091201010702ff0000073d623b199e290358416415ea7e05b635e442e3c0",
+  "0xaa9a091201070304ff0000073d623b199e290358416415ea7e05b635e442e3c0",
+  "0x38c198790105060701ff00ff11427095e6649dc38fe8d14cce92a72f6e0071c3",
+]
+state = [
+  "0x89c4783cb6cc307f98e95f2d5d5d8647bdb3d4bdd087209374f187b38e098895",
+  "0x00000000000000000000000011427095e6649dc38fe8d14cce92a72f6e0071c3",
+  "0x0000000000000000000000000000000000c097ce7bc90715b34b9f1000000000",
+  "0x00000000000000000000000000000000000000000000000000000000000026fc",
+  "0x0000000000000000000000000000000000000000000000000000000000002710",
+  "0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+  "0x000000000000000000000000d3fd63209fa2d55b07a0f6db36c2f43900be3094",
+  "0x",
+]
+bitmap = "167482727468899399985879689595323416576"
+
+[[instructions.steakhouse-dealer.offer."Dealer wsrUSD/USDC: offer".inputs_slots]]
+index = 0
+name = "amount"
+description = "Collateral to move from the caliber to the Dealer, in its decimals. 0 re-prices the Dealer's balance."
+type = "Uint"
+
+[instructions.steakhouse-dealer.offer."Dealer wsrUSD/USDC: offer".inputs_slots.input_type.amount]
+token = "0xd3fd63209fa2d55b07a0f6db36c2f43900be3094"
+
+[instructions.steakhouse-dealer.remove_buyer."Dealer: remove Porterhouse"]
+position_id = "79393417407527969659874098635283540106391821923134183926583986194515303587505"
+description = "Steakhouse Dealer - sell liquidated collateral to Porterhouse for USDC"
 is_debt = false
 group_id = "0"
 instruction_type = 0
@@ -3232,9 +3415,9 @@ state = [
 bitmap = "255211775190703847597530955573826158592"
 inputs_slots = []
 
-[instructions.steakhouse-dealer.whitelist_buyer."Dealer reUSD/USDC"]
-position_id = "30530227237793339933402458657335646193404071553857001242748581625532895249336"
-description = "Steakhouse Dealer - sell reUSD for USDC"
+[instructions.steakhouse-dealer.whitelist_buyer."Dealer: whitelist Porterhouse"]
+position_id = "79393417407527969659874098635283540106391821923134183926583986194515303587505"
+description = "Steakhouse Dealer - sell liquidated collateral to Porterhouse for USDC"
 is_debt = false
 group_id = "0"
 instruction_type = 0

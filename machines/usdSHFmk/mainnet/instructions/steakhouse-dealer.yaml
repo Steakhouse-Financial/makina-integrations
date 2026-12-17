@@ -1,0 +1,382 @@
+# The usdSHFmk Steakhouse Dealer on Ethereum: one Dealer, owned by this caliber, sells the
+# collateral the caliber took in liquidations to one buyer, Porterhouse's Safe, for USDC.
+# Each collateral's offer is priced at its Morpho market oracle times a fixed spread factor:
+#
+# | Collateral | Market oracle                              | Spread | Why (fee proposal, confirmed 2026-12-17)                    |
+# |------------|--------------------------------------------|--------|-------------------------------------------------------------|
+# | reUSD      | reUSD/USDC 91.5% 0xA66a…4E70               | 25 bps | instant: Re 6 bps + sUSDe->USDC + 15 bps margin             |
+# | wsrUSD     | wsrUSD/USDC 94.5% 0x938D…Da15              | 20 bps | instant: Reservoir PSM at par, no fee; instant-tier floor   |
+# | PRIME      | PRIME/USDC 86% 0x999e…119a                 | 35 bps | up to 7 days: Hastra wYLDS redemption, 1-2 business days    |
+# | syrupUSDC  | syrupUSDC/AUSD 91.5% 0xEa87…09Bc           | 100 bps| up to 30 days: Maple withdrawal queue                       |
+#
+# syrupUSDC's market lends AUSD, but the Dealer sells it for USDC, priced by that market's
+# AUSD oracle: AUSD and USDC both have 6 decimals, and the 100 bps spread covers their gap.
+# Every collateral and USDC must be caliber base tokens.
+#
+# One position accounts the whole Dealer (blueprints/steakhouse-dealer/account-four.yaml):
+# a position per collateral would each count the USDC the buyer paid and not yet collected.
+
+# ACCOUNTING — the four collateral tokens and the USDC held by the Dealer
+- is_debt: false
+  instruction_type: "ACCOUNTING"
+  affected_tokens:
+    - ${token_list.mainnet.reUSD}
+    - "0xd3fD63209FA2D55B07A0f6db36C2f43900be3094"
+    - ${token_list.mainnet.PRIME}
+    - "0x80ac24aA929eaF5013f6436cdA2a7ba190f5Cc0b"
+    - ${token_list.mainnet.USDC}
+  instruction:
+    label: "Steakhouse Dealer"
+    path: "../../../blueprints/steakhouse-dealer/account-four.yaml:account_four"
+    inputs:
+      dealer_address:
+        type: "address"
+        value: "0x11427095E6649dC38Fe8d14cce92a72f6E0071c3"
+      quote_token:
+        type: "address"
+        value: ${token_list.mainnet.USDC}
+      collateral_token_0:
+        type: "address"
+        value: ${token_list.mainnet.reUSD}
+      collateral_token_1:
+        type: "address"
+        value: "0xd3fD63209FA2D55B07A0f6db36C2f43900be3094"
+      collateral_token_2:
+        type: "address"
+        value: ${token_list.mainnet.PRIME}
+      collateral_token_3:
+        type: "address"
+        value: "0x80ac24aA929eaF5013f6436cdA2a7ba190f5Cc0b"
+
+# MANAGEMENT — whitelist and remove the buyer, collect the USDC it paid (no collateral-specific input)
+- is_debt: false
+  instruction_type: "MANAGEMENT"
+  affected_tokens: []
+  instruction:
+    label: "Dealer: whitelist Porterhouse"
+    path: "../../../blueprints/steakhouse-dealer/dealer.yaml:whitelist_buyer"
+    inputs:
+      dealer_address:
+        type: "address"
+        value: "0x11427095E6649dC38Fe8d14cce92a72f6E0071c3"
+      caliber_address:
+        type: "address"
+        value: "${config.caliber_address}"
+      collateral_token:
+        type: "address"
+        value: ${token_list.mainnet.reUSD}
+      quote_token:
+        type: "address"
+        value: ${token_list.mainnet.USDC}
+      oracle:
+        type: "address"
+        value: "0xA66a4F03Fd8031973f8C7718904ce32385f54E70"
+      spread_factor_bps:
+        type: "uint256"
+        value: "9975"
+      buyer:
+        type: "address"
+        value: "0x7B5E977AE1a5577Fcf79f07f52E03D24b2627aB2"
+
+- is_debt: false
+  instruction_type: "MANAGEMENT"
+  affected_tokens: []
+  instruction:
+    label: "Dealer: remove Porterhouse"
+    path: "../../../blueprints/steakhouse-dealer/dealer.yaml:remove_buyer"
+    inputs:
+      dealer_address:
+        type: "address"
+        value: "0x11427095E6649dC38Fe8d14cce92a72f6E0071c3"
+      caliber_address:
+        type: "address"
+        value: "${config.caliber_address}"
+      collateral_token:
+        type: "address"
+        value: ${token_list.mainnet.reUSD}
+      quote_token:
+        type: "address"
+        value: ${token_list.mainnet.USDC}
+      oracle:
+        type: "address"
+        value: "0xA66a4F03Fd8031973f8C7718904ce32385f54E70"
+      spread_factor_bps:
+        type: "uint256"
+        value: "9975"
+      buyer:
+        type: "address"
+        value: "0x7B5E977AE1a5577Fcf79f07f52E03D24b2627aB2"
+
+- is_debt: false
+  instruction_type: "MANAGEMENT"
+  affected_tokens:
+    - ${token_list.mainnet.USDC}
+  instruction:
+    label: "Dealer: collect USDC"
+    path: "../../../blueprints/steakhouse-dealer/dealer.yaml:collect"
+    inputs:
+      dealer_address:
+        type: "address"
+        value: "0x11427095E6649dC38Fe8d14cce92a72f6E0071c3"
+      caliber_address:
+        type: "address"
+        value: "${config.caliber_address}"
+      collateral_token:
+        type: "address"
+        value: ${token_list.mainnet.reUSD}
+      quote_token:
+        type: "address"
+        value: ${token_list.mainnet.USDC}
+      oracle:
+        type: "address"
+        value: "0xA66a4F03Fd8031973f8C7718904ce32385f54E70"
+      spread_factor_bps:
+        type: "uint256"
+        value: "9975"
+      buyer:
+        type: "address"
+        value: "0x7B5E977AE1a5577Fcf79f07f52E03D24b2627aB2"
+
+# MANAGEMENT — reUSD: offer at oracle × 9975/10000, and cancel
+- is_debt: false
+  instruction_type: "MANAGEMENT"
+  affected_tokens:
+    - ${token_list.mainnet.reUSD}
+  instruction:
+    label: "Dealer reUSD/USDC: offer"
+    path: "../../../blueprints/steakhouse-dealer/dealer.yaml:offer"
+    inputs:
+      dealer_address:
+        type: "address"
+        value: "0x11427095E6649dC38Fe8d14cce92a72f6E0071c3"
+      caliber_address:
+        type: "address"
+        value: "${config.caliber_address}"
+      collateral_token:
+        type: "address"
+        value: ${token_list.mainnet.reUSD}
+      quote_token:
+        type: "address"
+        value: ${token_list.mainnet.USDC}
+      oracle:
+        type: "address"
+        value: "0xA66a4F03Fd8031973f8C7718904ce32385f54E70"
+      spread_factor_bps:
+        type: "uint256"
+        value: "9975"
+      buyer:
+        type: "address"
+        value: "0x7B5E977AE1a5577Fcf79f07f52E03D24b2627aB2"
+
+- is_debt: false
+  instruction_type: "MANAGEMENT"
+  affected_tokens:
+    - ${token_list.mainnet.reUSD}
+  instruction:
+    label: "Dealer reUSD/USDC: cancel"
+    path: "../../../blueprints/steakhouse-dealer/dealer.yaml:cancel"
+    inputs:
+      dealer_address:
+        type: "address"
+        value: "0x11427095E6649dC38Fe8d14cce92a72f6E0071c3"
+      caliber_address:
+        type: "address"
+        value: "${config.caliber_address}"
+      collateral_token:
+        type: "address"
+        value: ${token_list.mainnet.reUSD}
+      quote_token:
+        type: "address"
+        value: ${token_list.mainnet.USDC}
+      oracle:
+        type: "address"
+        value: "0xA66a4F03Fd8031973f8C7718904ce32385f54E70"
+      spread_factor_bps:
+        type: "uint256"
+        value: "9975"
+      buyer:
+        type: "address"
+        value: "0x7B5E977AE1a5577Fcf79f07f52E03D24b2627aB2"
+
+# MANAGEMENT — wsrUSD: offer at oracle × 9980/10000, and cancel
+- is_debt: false
+  instruction_type: "MANAGEMENT"
+  affected_tokens:
+    - "0xd3fD63209FA2D55B07A0f6db36C2f43900be3094"
+  instruction:
+    label: "Dealer wsrUSD/USDC: offer"
+    path: "../../../blueprints/steakhouse-dealer/dealer.yaml:offer"
+    inputs:
+      dealer_address:
+        type: "address"
+        value: "0x11427095E6649dC38Fe8d14cce92a72f6E0071c3"
+      caliber_address:
+        type: "address"
+        value: "${config.caliber_address}"
+      collateral_token:
+        type: "address"
+        value: "0xd3fD63209FA2D55B07A0f6db36C2f43900be3094"
+      quote_token:
+        type: "address"
+        value: ${token_list.mainnet.USDC}
+      oracle:
+        type: "address"
+        value: "0x938D2eDb20425cF80F008E7ec314Eb456940Da15"
+      spread_factor_bps:
+        type: "uint256"
+        value: "9980"
+      buyer:
+        type: "address"
+        value: "0x7B5E977AE1a5577Fcf79f07f52E03D24b2627aB2"
+
+- is_debt: false
+  instruction_type: "MANAGEMENT"
+  affected_tokens:
+    - "0xd3fD63209FA2D55B07A0f6db36C2f43900be3094"
+  instruction:
+    label: "Dealer wsrUSD/USDC: cancel"
+    path: "../../../blueprints/steakhouse-dealer/dealer.yaml:cancel"
+    inputs:
+      dealer_address:
+        type: "address"
+        value: "0x11427095E6649dC38Fe8d14cce92a72f6E0071c3"
+      caliber_address:
+        type: "address"
+        value: "${config.caliber_address}"
+      collateral_token:
+        type: "address"
+        value: "0xd3fD63209FA2D55B07A0f6db36C2f43900be3094"
+      quote_token:
+        type: "address"
+        value: ${token_list.mainnet.USDC}
+      oracle:
+        type: "address"
+        value: "0x938D2eDb20425cF80F008E7ec314Eb456940Da15"
+      spread_factor_bps:
+        type: "uint256"
+        value: "9980"
+      buyer:
+        type: "address"
+        value: "0x7B5E977AE1a5577Fcf79f07f52E03D24b2627aB2"
+
+# MANAGEMENT — PRIME: offer at oracle × 9965/10000, and cancel
+- is_debt: false
+  instruction_type: "MANAGEMENT"
+  affected_tokens:
+    - ${token_list.mainnet.PRIME}
+  instruction:
+    label: "Dealer PRIME/USDC: offer"
+    path: "../../../blueprints/steakhouse-dealer/dealer.yaml:offer"
+    inputs:
+      dealer_address:
+        type: "address"
+        value: "0x11427095E6649dC38Fe8d14cce92a72f6E0071c3"
+      caliber_address:
+        type: "address"
+        value: "${config.caliber_address}"
+      collateral_token:
+        type: "address"
+        value: ${token_list.mainnet.PRIME}
+      quote_token:
+        type: "address"
+        value: ${token_list.mainnet.USDC}
+      oracle:
+        type: "address"
+        value: "0x999eFF9cA63D23A60A0Cd19B9F65A0918674119a"
+      spread_factor_bps:
+        type: "uint256"
+        value: "9965"
+      buyer:
+        type: "address"
+        value: "0x7B5E977AE1a5577Fcf79f07f52E03D24b2627aB2"
+
+- is_debt: false
+  instruction_type: "MANAGEMENT"
+  affected_tokens:
+    - ${token_list.mainnet.PRIME}
+  instruction:
+    label: "Dealer PRIME/USDC: cancel"
+    path: "../../../blueprints/steakhouse-dealer/dealer.yaml:cancel"
+    inputs:
+      dealer_address:
+        type: "address"
+        value: "0x11427095E6649dC38Fe8d14cce92a72f6E0071c3"
+      caliber_address:
+        type: "address"
+        value: "${config.caliber_address}"
+      collateral_token:
+        type: "address"
+        value: ${token_list.mainnet.PRIME}
+      quote_token:
+        type: "address"
+        value: ${token_list.mainnet.USDC}
+      oracle:
+        type: "address"
+        value: "0x999eFF9cA63D23A60A0Cd19B9F65A0918674119a"
+      spread_factor_bps:
+        type: "uint256"
+        value: "9965"
+      buyer:
+        type: "address"
+        value: "0x7B5E977AE1a5577Fcf79f07f52E03D24b2627aB2"
+
+# MANAGEMENT — syrupUSDC: offer at oracle × 9900/10000, and cancel
+- is_debt: false
+  instruction_type: "MANAGEMENT"
+  affected_tokens:
+    - "0x80ac24aA929eaF5013f6436cdA2a7ba190f5Cc0b"
+  instruction:
+    label: "Dealer syrupUSDC/USDC: offer"
+    path: "../../../blueprints/steakhouse-dealer/dealer.yaml:offer"
+    inputs:
+      dealer_address:
+        type: "address"
+        value: "0x11427095E6649dC38Fe8d14cce92a72f6E0071c3"
+      caliber_address:
+        type: "address"
+        value: "${config.caliber_address}"
+      collateral_token:
+        type: "address"
+        value: "0x80ac24aA929eaF5013f6436cdA2a7ba190f5Cc0b"
+      quote_token:
+        type: "address"
+        value: ${token_list.mainnet.USDC}
+      oracle:
+        type: "address"
+        value: "0xEa876EF062E90a6478e726800A83f44D4EAe09Bc"
+      spread_factor_bps:
+        type: "uint256"
+        value: "9900"
+      buyer:
+        type: "address"
+        value: "0x7B5E977AE1a5577Fcf79f07f52E03D24b2627aB2"
+
+- is_debt: false
+  instruction_type: "MANAGEMENT"
+  affected_tokens:
+    - "0x80ac24aA929eaF5013f6436cdA2a7ba190f5Cc0b"
+  instruction:
+    label: "Dealer syrupUSDC/USDC: cancel"
+    path: "../../../blueprints/steakhouse-dealer/dealer.yaml:cancel"
+    inputs:
+      dealer_address:
+        type: "address"
+        value: "0x11427095E6649dC38Fe8d14cce92a72f6E0071c3"
+      caliber_address:
+        type: "address"
+        value: "${config.caliber_address}"
+      collateral_token:
+        type: "address"
+        value: "0x80ac24aA929eaF5013f6436cdA2a7ba190f5Cc0b"
+      quote_token:
+        type: "address"
+        value: ${token_list.mainnet.USDC}
+      oracle:
+        type: "address"
+        value: "0xEa876EF062E90a6478e726800A83f44D4EAe09Bc"
+      spread_factor_bps:
+        type: "uint256"
+        value: "9900"
+      buyer:
+        type: "address"
+        value: "0x7B5E977AE1a5577Fcf79f07f52E03D24b2627aB2"

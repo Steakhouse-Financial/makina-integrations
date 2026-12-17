@@ -164,21 +164,15 @@ positions:
       irm: "0x870aC11D48B15DB9a138Cf899d20F13F79Ba00BC"
       lltv: "915000000000000000"
 
-  # Liquidated reUSD sold to Porterhouse's Safe at the reUSD/USDC market oracle's price minus 25 bps: the instant
-  # tier, Re's 6 bps fee + about 3 bps to turn the sUSDe payout into USDC + a 15 bps margin, rounded up to 5 bps.
-  # The Dealer is deployed with this caliber as owner; the buyer redeems with Re.
-  - id: "30530227237793339933402458657335646193404071553857001242748581625532895249336" # keccak256("steakhouse.dealer.mainnet.reUSD-USDC")
+  # The Steakhouse Dealer: sells liquidated reUSD, wsrUSD, PRIME and syrupUSDC to Porterhouse's
+  # Safe for USDC, each at its market oracle's price minus a fixed spread (25, 20, 35 and 100 bps:
+  # see the instruction file). The Dealer is deployed with this caliber as owner; the buyer
+  # redeems with each issuer. PT-reUSD is not sold: it is held to maturity, then redeemed into
+  # reUSD, which is. sUSDS needs no Dealer: the sUSDS position redeems it to USDC itself.
+  - id: "79393417407527969659874098635283540106391821923134183926583986194515303587505" # keccak256("steakhouse.dealer.mainnet")
     group_id: "0"
-    description: "Steakhouse Dealer - sell reUSD for USDC"
-    instructions: !include "../../../instructions/steakhouse-dealer.yaml"
-    vars:
-      label: "Dealer reUSD/USDC"
-      dealer_address: "0x11427095E6649dC38Fe8d14cce92a72f6E0071c3"
-      collateral_token: ${token_list.mainnet.reUSD}
-      quote_token: ${token_list.mainnet.USDC}
-      oracle: "0xA66a4F03Fd8031973f8C7718904ce32385f54E70"
-      spread_factor_bps: "9975"
-      buyer: "0x7B5E977AE1a5577Fcf79f07f52E03D24b2627aB2"
+    description: "Steakhouse Dealer - sell liquidated collateral to Porterhouse for USDC"
+    instructions: !include "./instructions/steakhouse-dealer.yaml"
 
   # Midas mTokens taken as Morpho collateral in liquidations. Needs addBaseToken and an
   # OracleRegistry price for each, before go-live.

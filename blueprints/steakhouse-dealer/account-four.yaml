@@ -1,0 +1,86 @@
+protocol: "steakhouse-dealer"
+
+# Accounting for one Dealer that sells four collateral tokens for one quote token
+# (dealer.yaml). One position accounts the whole Dealer, so the quote token the buyer paid
+# and has not been collected yet is counted once, however many collaterals the Dealer sells.
+
+inputs:
+  dealer_address:
+    type: "address"
+  quote_token:
+    type: "address"
+  collateral_token_0:
+    type: "address"
+  collateral_token_1:
+    type: "address"
+  collateral_token_2:
+    type: "address"
+  collateral_token_3:
+    type: "address"
+
+actions:
+  account_four:
+    calls:
+      - description: "Collateral 0 held by the Dealer"
+        target: "${inputs.collateral_token_0}"
+        selector: "balanceOf(address)"
+        parameters:
+          - type: "address"
+            value: "${inputs.dealer_address}"
+        return:
+          name: "collateral_0"
+          type: "uint256"
+
+      - description: "Collateral 1 held by the Dealer"
+        target: "${inputs.collateral_token_1}"
+        selector: "balanceOf(address)"
+        parameters:
+          - type: "address"
+            value: "${inputs.dealer_address}"
+        return:
+          name: "collateral_1"
+          type: "uint256"
+
+      - description: "Collateral 2 held by the Dealer"
+        target: "${inputs.collateral_token_2}"
+        selector: "balanceOf(address)"
+        parameters:
+          - type: "address"
+            value: "${inputs.dealer_address}"
+        return:
+          name: "collateral_2"
+          type: "uint256"
+
+      - description: "Collateral 3 held by the Dealer"
+        target: "${inputs.collateral_token_3}"
+        selector: "balanceOf(address)"
+        parameters:
+          - type: "address"
+            value: "${inputs.dealer_address}"
+        return:
+          name: "collateral_3"
+          type: "uint256"
+
+      - description: "Quote token held by the Dealer (paid by the buyer, not yet collected)"
+        target: "${inputs.quote_token}"
+        selector: "balanceOf(address)"
+        parameters:
+          - type: "address"
+            value: "${inputs.dealer_address}"
+        return:
+          name: "quote_at_dealer"
+          type: "uint256"
+
+    reserved_slots:
+      - type: "uint256"
+        value: "${returns.collateral_0}"
+      - type: "uint256"
+        value: "${returns.collateral_1}"
+      - type: "uint256"
+        value: "${returns.collateral_2}"
+      - type: "uint256"
+        value: "${returns.collateral_3}"
+      - type: "uint256"
+        value: "${returns.quote_at_dealer}"
+      - type: "uint256"
+        value: "${builtins.UINT256_MAX}"
