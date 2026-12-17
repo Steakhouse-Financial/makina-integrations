@@ -1,0 +1,94 @@
+# Steakhouse Dealer — the caliber sells liquidated collateral to one whitelisted buyer at the
+# market oracle's price minus a fixed spread (blueprints/steakhouse-dealer/dealer.yaml).
+#
+# Expected caliber vars (per-position):
+#   label:              string
+#   dealer_address:     address — Dealer whose immutable owner is this caliber
+#   collateral_token:   address — must be a caliber base token
+#   quote_token:        address — the market's loan token; must be a caliber base token
+#   oracle:             address — the Morpho market's oracle for collateral_token / quote_token
+#   spread_factor_bps:  uint256 — 10000 minus the spread, e.g. 9975 for 25 bps
+#   buyer:              address — the only address the Dealer sells to
+#
+# Expected config:
+#   caliber_address
+
+# ACCOUNTING — collateral and quote token held by the Dealer
+- is_debt: false
+  instruction_type: "ACCOUNTING"
+  affected_tokens:
+    - ${position.collateral_token}
+    - ${position.quote_token}
+  instruction:
+    label: ${position.label}
+    path: "../../../blueprints/steakhouse-dealer/dealer.yaml:account"
+    inputs: &dealer_inputs
+      dealer_address:
+        type: "address"
+        value: ${position.dealer_address}
+      caliber_address:
+        type: "address"
+        value: "${config.caliber_address}"
+      collateral_token:
+        type: "address"
+        value: ${position.collateral_token}
+      quote_token:
+        type: "address"
+        value: ${position.quote_token}
+      oracle:
+        type: "address"
+        value: ${position.oracle}
+      spread_factor_bps:
+        type: "uint256"
+        value: ${position.spread_factor_bps}
+      buyer:
+        type: "address"
+        value: ${position.buyer}
+
+# MANAGEMENT — whitelist the buyer (no value moves)
+- is_debt: false
+  instruction_type: "MANAGEMENT"
+  affected_tokens: []
+  instruction:
+    label: ${position.label}
+    path: "../../../blueprints/steakhouse-dealer/dealer.yaml:whitelist_buyer"
+    inputs: *dealer_inputs
+
+# MANAGEMENT — remove the buyer (no value moves)
+- is_debt: false
+  instruction_type: "MANAGEMENT"
+  affected_tokens: []
+  instruction:
+    label: ${position.label}
+    path: "../../../blueprints/steakhouse-dealer/dealer.yaml:remove_buyer"
+    inputs: *dealer_inputs
+
+# MANAGEMENT — move collateral to the Dealer and price the offer from the oracle
+- is_debt: false
+  instruction_type: "MANAGEMENT"
+  affected_tokens:
+    - ${position.collateral_token}
+  instruction:
+    label: ${position.label}
+    path: "../../../blueprints/steakhouse-dealer/dealer.yaml:offer"
+    inputs: *dealer_inputs
+
+# MANAGEMENT — collect the quote token the buyer paid
+- is_debt: false
+  instruction_type: "MANAGEMENT"
+  affected_tokens:
+    - ${position.quote_token}
+  instruction:
+    label: ${position.label}
+    path: "../../../blueprints/steakhouse-dealer/dealer.yaml:collect"
+    inputs: *dealer_inputs
+
+# MANAGEMENT — remove the offer and take the unsold collateral back
+- is_debt: false
+  instruction_type: "MANAGEMENT"
+  affected_tokens:
+    - ${position.collateral_token}
+  instruction:
+    label: ${position.label}
+    path: "../../../blueprints/steakhouse-dealer/dealer.yaml:cancel"
+    inputs: *dealer_inputs

@@ -1,0 +1,216 @@
+protocol: "steakhouse-dealer"
+
+# Steakhouse Dealer — the caliber sells collateral it took in liquidations to one whitelisted
+# buyer, at the Morpho market oracle's price minus a fixed spread.
+#
+# The Dealer (morpho-steak-solidity packages/swappers/src/Dealer.sol) is deployed with the
+# caliber as its immutable owner. Only the owner sets offers, changes the buyer whitelist and
+# takes tokens out, so all of that goes through these leaves. A buyer calls
+# Dealer.sell(quote, collateral, amountIn) and gets collateral pro rata to the offer.
+#
+# ## Price
+# `offer` reads the market oracle's price() and sets the offer to
+#   in  = collateral_at_dealer × price ÷ 1e36 × spread_factor_bps ÷ 10000   (quote token)
+#   out = collateral_at_dealer                                               (collateral)
+# A Morpho oracle returns the price of one collateral unit in loan-token units, scaled by
+# 1e36, so `in` is in the quote token's decimals when the quote token is the market's loan
+# token. The oracle and spread_factor_bps are fixed in the leaf: the operator chooses only
+# how much collateral to move, never the price. An offer is a snapshot: it does not follow
+# the oracle afterwards. Run `offer` with amount 0 to re-price what the Dealer holds.
+#
+# ## Accounting
+# `account` returns the collateral and quote token the Dealer holds, both caliber base
+# tokens, so moving collateral to the Dealer and collecting the quote token back are value
+# neutral for the caliber's checks. A sale shows up as a fall in position value equal to the
+# spread, at the next accounting.
+#
+# ## Buyer
+# The buyer is fixed in the leaf. Dealer.sell accepts msg.sender or tx.origin, so only a
+# contract (the Porterhouse Safe) is whitelisted, never an EOA that also signs for others.
+
+constants:
+  math_helper_address:
+    type: "address"
+    value: "0x3D623B199E290358416415eA7e05B635E442e3c0"
+
+inputs:
+  dealer_address:
+    type: "address"
+  caliber_address:
+    type: "address"
+  collateral_token:
+    type: "address"
+  quote_token:
+    type: "address"
+  oracle:
+    type: "address"
+  spread_factor_bps:
+    type: "uint256"
+  buyer:
+    type: "address"
+
+actions:
+  account:
+    calls:
+      - description: "Collateral held by the Dealer"
+        target: "${inputs.collateral_token}"
+        selector: "balanceOf(address)"
+        parameters:
+          - type: "address"
+            value: "${inputs.dealer_address}"
+        return:
+          name: "collateral_at_dealer"
+          type: "uint256"
+
+      - description: "Quote token held by the Dealer (paid by the buyer, not yet collected)"
+        target: "${inputs.quote_token}"
+        selector: "balanceOf(address)"
+        parameters:
+          - type: "address"
+            value: "${inputs.dealer_address}"
+        return:
+          name: "quote_at_dealer"
+          type: "uint256"
+
+    reserved_slots:
+      - type: "uint256"
+        value: "${returns.collateral_at_dealer}"
+      - type: "uint256"
+        value: "${returns.quote_at_dealer}"
+      - type: "uint256"
+        value: "${builtins.UINT256_MAX}"
+
+  whitelist_buyer:
+    calls:
+      - description: "Allow the buyer to call Dealer.sell"
+        target: "${inputs.dealer_address}"
+        selector: "setWhitelist(address,bool)"
+        parameters:
+          - type: "address"
+            value: "${inputs.buyer}"
+          - type: "bool"
+            value: "true"
+
+  remove_buyer:
+    calls:
+      - description: "Stop the buyer from calling Dealer.sell"
+        target: "${inputs.dealer_address}"
+        selector: "setWhitelist(address,bool)"
+        parameters:
+          - type: "address"
+            value: "${inputs.buyer}"
+          - type: "bool"
+            value: "false"
+
+  offer:
+    calls:
+      - description: "Move collateral from the caliber to the Dealer (0 re-prices what is there)"
+        target: "${inputs.collateral_token}"
+        selector: "transfer(address,uint256)"
+        parameters:
+          - type: "address"
+            value: "${inputs.dealer_address}"
+          - type: "uint256"
+            value: "${input_slots.amount}"
+
+      - description: "Collateral the offer sells: all the Dealer holds"
+        target: "${inputs.collateral_token}"
+        selector: "balanceOf(address)"
+        parameters:
+          - type: "address"
+            value: "${inputs.dealer_address}"
+        return:
+          name: "offer_out"
+          type: "uint256"
+
+      - description: "Market oracle price of one collateral unit in quote units, scaled by 1e36"
+        target: "${inputs.oracle}"
+        selector: "price()"
+        parameters: []
+        return:
+          name: "price"
+          type: "uint256"
+
+      - description: "offer_value = offer_out × price ÷ 1e36"
+        target: "${constants.math_helper_address}"
+        selector: "mulDiv(uint256,uint256,uint256)"
+        parameters:
+          - type: "uint256"
+            value: "${returns.offer_out}"
+          - type: "uint256"
+            value: "${returns.price}"
+          - type: "uint256"
+            value: "1000000000000000000000000000000000000"
+        return:
+          name: "offer_value"
+          type: "uint256"
+
+      - description: "offer_in = offer_value × spread_factor_bps ÷ 10000"
+        target: "${constants.math_helper_address}"
+        selector: "mulDiv(uint256,uint256,uint256)"
+        parameters:
+          - type: "uint256"
+            value: "${returns.offer_value}"
+          - type: "uint256"
+            value: "${inputs.spread_factor_bps}"
+          - type: "uint256"
+            value: "10000"
+        return:
+          name: "offer_in"
+          type: "uint256"
+
+      - description: "Set the offer: the buyer pays offer_in quote token for offer_out collateral"
+        target: "${inputs.dealer_address}"
+        selector: "setOffer(address,address,uint256,uint256)"
+        parameters:
+          - type: "address"
+            value: "${inputs.quote_token}"
+          - type: "address"
+            value: "${inputs.collateral_token}"
+          - type: "uint256"
+            value: "${returns.offer_in}"
+          - type: "uint256"
+            value: "${returns.offer_out}"
+
+    input_slots:
+      amount:
+        type: "uint256"
+        input_type:
+          amount:
+            token: ${inputs.collateral_token}
+        description: "Collateral to move from the caliber to the Dealer, in its decimals. 0 re-prices the Dealer's balance."
+
+  collect:
+    calls:
+      - description: "Take all the quote token the buyer paid back to the caliber"
+        target: "${inputs.dealer_address}"
+        selector: "recover(address,address)"
+        parameters:
+          - type: "address"
+            value: "${inputs.quote_token}"
+          - type: "address"
+            value: "${inputs.caliber_address}"
+
+  cancel:
+    calls:
+      - description: "Remove the offer"
+        target: "${inputs.dealer_address}"
+        selector: "setOffer(address,address,uint256,uint256)"
+        parameters:
+          - type: "address"
+            value: "${inputs.quote_token}"
+          - type: "address"
+            value: "${inputs.collateral_token}"
+          - type: "uint256"
+            value: "0"
+          - type: "uint256"
+            value: "0"
+
+      - description: "Take all the unsold collateral back to the caliber"
+        target: "${inputs.dealer_address}"
+        selector: "recover(address,address)"
+        parameters:
+          - type: "address"
+            value: "${inputs.collateral_token}"
+          - type: "address"
+            value: "${inputs.caliber_address}"

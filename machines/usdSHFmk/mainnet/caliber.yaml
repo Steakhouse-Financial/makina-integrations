@@ -138,9 +138,8 @@ positions:
     instructions: !include "./instructions/pendle-pt-reusd-20may2027.yaml"
     position_tokens: ["0x5fa2b8E778eefC416811cD13322faC6eB36f29E0"]
 
-  # reUSD taken as Morpho collateral in liquidations, redeemed through Re's RedemptionGateway.
-  # Needs addBaseToken(reUSD) and addBaseToken(sUSDe), the active payout token, before go-live;
-  # the redeem legs revert until sUSDe is a base token.
+  # reUSD taken as Morpho collateral in liquidations, sold to Porterhouse through the Dealer below.
+  # Needs addBaseToken(reUSD) before go-live.
   - id: "37611196340603059480325384631170655659320675888912929064662778164611977473709" # keccak256("morpho.liquidate.mainnet.0x4565ac05d38b19374ccbb04c17cca60ca9353cd41824f0803d0fc7704f60eaed")
     group_id: "0"
     description: "Morpho - liquidate reUSD/USDC 91.5%"
@@ -165,16 +164,15 @@ positions:
       irm: "0x870aC11D48B15DB9a138Cf899d20F13F79Ba00BC"
       lltv: "915000000000000000"
 
-  - id: "10430719020175550785727655569839362911809325775093447110150665487574967858557" # keccak256("re.reusd.redeem")
+  # The Steakhouse Dealer: sells liquidated reUSD, wsrUSD, PRIME and syrupUSDC to Porterhouse's
+  # Safe for USDC, each at its market oracle's price minus a fixed spread (25, 20, 35 and 100 bps:
+  # see the instruction file). The Dealer is deployed with this caliber as owner; the buyer
+  # redeems with each issuer. PT-reUSD is not sold: it is held to maturity, then redeemed into
+  # reUSD, which is. sUSDS needs no Dealer: the sUSDS position redeems it to USDC itself.
+  - id: "79393417407527969659874098635283540106391821923134183926583986194515303587505" # keccak256("steakhouse.dealer.mainnet")
     group_id: "0"
-    description: "Re Protocol reUSD instant redemption"
-    instructions: !include "./instructions/re-reusd-redemption.yaml"
-    vars:
-      label: "reUSD Redemption"
-      reusd_address: ${token_list.mainnet.reUSD}
-      gateway_address: "0x8aEb9453EF22Cb38abC7a3Af9c208F65C1BfE31e"
-      instant_redemption_address: "0xa31deEbb3680A3007120e74bCbDf4df36F042A40"
-      payout_token_address: ${token_list.mainnet.sUSDe}
+    description: "Steakhouse Dealer - sell liquidated collateral to Porterhouse for USDC"
+    instructions: !include "./instructions/steakhouse-dealer.yaml"
 
   # Midas mTokens taken as Morpho collateral in liquidations. Needs addBaseToken and an
   # OracleRegistry price for each, before go-live.
